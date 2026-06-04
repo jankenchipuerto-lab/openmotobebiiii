@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Me</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            font-family: "Poppins", "Segoe UI", sans-serif;
+            color: #48242b;
+            background:
+                radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.95) 0 4px, transparent 5px),
+                radial-gradient(circle at 78% 28%, rgba(255, 255, 255, 0.75) 0 5px, transparent 6px),
+                radial-gradient(circle at 30% 80%, rgba(255, 255, 255, 0.6) 0 6px, transparent 7px),
+                linear-gradient(135deg, #ffd6df 0%, #f7eef6 42%, #d8f0ff 100%);
+        }
+
+        .scene {
+            width: min(92vw, 460px);
+            min-height: 620px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            isolation: isolate;
+            z-index: 1;
+        }
+
+        .polaroid-wall {
+            position: fixed;
+            inset: -12vh -12vw;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .polaroid {
+            position: absolute;
+            left: var(--x);
+            top: var(--y);
+            width: clamp(84px, 10vw, 136px);
+            padding: 8px 8px 22px;
+            border-radius: 6px;
+            background: #fffdf8;
+            box-shadow: 0 18px 38px rgba(107, 49, 70, 0.2);
+            opacity: 0;
+            transform: rotate(var(--tilt));
+            animation: driftFade var(--speed) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        .polaroid img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .hearts {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .heart {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: #ff6f91;
+            transform: rotate(45deg);
+            opacity: 0.65;
+            animation: float 7s linear infinite;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: inherit;
+        }
+
+        .heart::before {
+            left: -11px;
+        }
+
+        .heart::after {
+            top: -11px;
+        }
+
+        .heart:nth-child(1) { left: 9%; bottom: 4%; animation-delay: 0s; transform: rotate(45deg) scale(0.8); }
+        .heart:nth-child(2) { left: 76%; bottom: 12%; animation-delay: 1.2s; background: #ff9bb0; }
+        .heart:nth-child(3) { left: 20%; bottom: 36%; animation-delay: 2.4s; transform: rotate(45deg) scale(0.65); background: #ff85a1; }
+        .heart:nth-child(4) { left: 84%; bottom: 42%; animation-delay: 3.6s; transform: rotate(45deg) scale(0.72); }
+        .heart:nth-child(5) { left: 47%; bottom: 0; animation-delay: 4.8s; transform: rotate(45deg) scale(0.55); background: #ffc1cc; }
+
+        .card {
+            width: min(100%, 390px);
+            padding: 30px 24px 28px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.62);
+            box-shadow: 0 24px 70px rgba(156, 82, 105, 0.25);
+            backdrop-filter: blur(14px);
+        }
+
+        .label {
+            margin: 0 0 18px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #b14a65;
+        }
+
+        .envelope-wrap {
+            height: 320px;
+            display: grid;
+            place-items: center;
+            perspective: 900px;
+        }
+
+        .envelope {
+            width: 270px;
+            height: 176px;
+            position: relative;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 18px 18px rgba(107, 49, 70, 0.22));
+        }
+
+        .pocket {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #ff9fb2;
+        }
+
+        .pocket::before,
+        .pocket::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 192px;
+            height: 192px;
+            background: #ffb7c5;
+        }
+
+        .pocket::before {
+            left: -96px;
+            transform: rotate(45deg);
+            transform-origin: 100% 0;
+        }
+
+        .pocket::after {
+            right: -96px;
+            transform: rotate(-45deg);
+            transform-origin: 0 0;
+        }
+
+        .flap {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 135px solid transparent;
+            border-right: 135px solid transparent;
+            border-top: 105px solid #ff809c;
+            transform-origin: top;
+            transition: transform 700ms ease, opacity 350ms ease;
+            z-index: 4;
+            backface-visibility: hidden;
+        }
+
+        .letter {
+            position: absolute;
+            left: 22px;
+            bottom: 18px;
+            width: 226px;
+            height: 182px;
+            padding: 14px 15px;
+            border-radius: 8px;
+            background: #fffdf8;
+            box-shadow: 0 10px 20px rgba(104, 55, 75, 0.16);
+            transform: translateY(42px);
+            transition: transform 700ms ease 120ms, z-index 0ms linear 120ms;
+            z-index: 2;
+            overflow-y: auto;
+        }
+
+        .letter h1 {
+            margin: 0 0 7px;
+            font-size: 1.12rem;
+            line-height: 1.15;
+            color: #d14970;
+        }
+
+        .letter p {
+            margin: 0;
+            font-size: 0.72rem;
+            line-height: 1.35;
+        }
+
+        .letter strong {
+            display: block;
+            margin-top: 8px;
+            color: #d14970;
+        }
+
+        .seal {
+            position: absolute;
+            left: 50%;
+            top: 92px;
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #fff7fb;
+            color: #e04470;
+            font-size: 1.5rem;
+            transform: translateX(-50%);
+            z-index: 5;
+            transition: opacity 450ms ease, transform 450ms ease;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            opacity: 0.15;
+            z-index: 1;
+        }
+
+        .envelope.open .letter {
+            transform: translateY(-62px) scale(1.08);
+            z-index: 7;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.4);
+        }
+
+        .open-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            width: min(100%, 250px);
+            margin-top: 22px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 999px;
+            background: #d94a70;
+            color: #fff;
+            font-size: 0.96rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(217, 74, 112, 0.28);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .open-button:hover,
+        .envelope:hover + .open-button {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 28px rgba(217, 74, 112, 0.34);
+        }
+
+        .message {
+            min-height: 28px;
+            margin: 18px 0 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #994059;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 400ms ease, transform 400ms ease;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .choice {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .choice.show {
+            display: block;
+        }
+
+        .choice h2 {
+            margin: 0 0 14px;
+            font-size: 1.25rem;
+            line-height: 1.2;
+            color: #d14970;
+        }
+
+        .choice-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            min-height: 48px;
+        }
+
+        .choice button {
+            min-width: 112px;
+            min-height: 42px;
+            border: 0;
+            border-radius: 999px;
+            background: #fff7fb;
+            color: #b33358;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(156, 82, 105, 0.16);
+            transition: transform 180ms ease, background 180ms ease;
+        }
+
+        .choice button:hover {
+            background: #ffe1ea;
+            transform: translateY(-2px);
+        }
+
+        .choice .yes {
+            background: #d94a70;
+            color: #fff;
+        }
+
+        .choice .yes:hover {
+            background: #c93d62;
+        }
+
+        @keyframes float {
+            0% {
+                translate: 0 0;
+                opacity: 0;
+            }
+
+            16% {
+                opacity: 0.7;
+            }
+
+            100% {
+                translate: 18px -560px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes driftFade {
+            0% {
+                opacity: 0;
+                translate: 0 0;
+            }
+
+            14% {
+                opacity: 0.72;
+            }
+
+            72% {
+                opacity: 0.72;
+            }
+
+            100% {
+                opacity: 0;
+                translate: var(--move-x) var(--move-y);
+            }
+        }
+
+        @media (max-width: 430px) {
+            .scene {
+                min-height: 600px;
+            }
+
+            .polaroid {
+                width: 78px;
+                padding: 6px 6px 18px;
+            }
+
+            .card {
+                padding: 24px 16px;
+            }
+
+            .envelope {
+                transform: scale(0.88);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="polaroid-wall" aria-hidden="true">
+        <div class="polaroid" style="--x: 6%; --y: 12%; --tilt: -9deg; --speed: 34s; --delay: 0s; --move-x: 38px; --move-y: 32px;"><img src="photo_6127380458682126126_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 24%; --y: 72%; --tilt: 7deg; --speed: 36s; --delay: -8s; --move-x: -30px; --move-y: 26px;"><img src="photo_6127380458682126127_y.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 48%; --y: 6%; --tilt: 10deg; --speed: 38s; --delay: -16s; --move-x: 28px; --move-y: 44px;"><img src="photo_6127380458682126128_y.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 70%; --y: 68%; --tilt: -8deg; --speed: 35s; --delay: -22s; --move-x: -44px; --move-y: -28px;"><img src="photo_6127380458682126129_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 84%; --y: 18%; --tilt: 6deg; --speed: 37s; --delay: -12s; --move-x: -28px; --move-y: 38px;"><img src="photo_6127380458682126130_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 4%; --y: 62%; --tilt: 8deg; --speed: 39s; --delay: -19s; --move-x: 40px; --move-y: -26px;"><img src="photo_6127380458682126131_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 38%; --y: 84%; --tilt: -6deg; --speed: 41s; --delay: -25s; --move-x: -30px; --move-y: -32px;"><img src="photo_6127380458682126132_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 78%; --y: 42%; --tilt: 9deg; --speed: 33s; --delay: -4s; --move-x: 32px; --move-y: -40px;"><img src="photo_6127380458682126133_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 16%; --y: 34%; --tilt: -5deg; --speed: 40s; --delay: -17s; --move-x: 28px; --move-y: -34px;"><img src="photo_6127380458682126134_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 58%; --y: 52%; --tilt: 5deg; --speed: 36s; --delay: -10s; --move-x: -36px; --move-y: 32px;"><img src="photo_6127380458682126135_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 92%; --y: 76%; --tilt: -10deg; --speed: 42s; --delay: -23s; --move-x: -42px; --move-y: -36px;"><img src="photo_6127380458682126136_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 34%; --y: 22%; --tilt: 8deg; --speed: 35s; --delay: -14s; --move-x: 34px; --move-y: 36px;"><img src="photo_6127380458682126137_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 12%; --y: 88%; --tilt: -7deg; --speed: 43s; --delay: -29s; --move-x: 40px; --move-y: -30px;"><img src="photo_6127380458682126138_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 44%; --y: 36%; --tilt: 6deg; --speed: 38s; --delay: -20s; --move-x: -30px; --move-y: 36px;"><img src="photo_6127380458682126139_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 66%; --y: 4%; --tilt: -8deg; --speed: 44s; --delay: -31s; --move-x: 38px; --move-y: 32px;"><img src="photo_6127380458682126140_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 88%; --y: 54%; --tilt: 7deg; --speed: 37s; --delay: -26s; --move-x: -36px; --move-y: 28px;"><img src="photo_6127380458682126141_w.jpg" alt=""></div>
+    </div>
+
+    <main class="scene">
+        <div class="hearts" aria-hidden="true">
+            <span class="heart"></span>
+            <span class="heart"></span>
+            <span class="heart"></span>
+            <span class="heart"></span>
+            <span class="heart"></span>
+        </div>
+
+        <section class="card" aria-label="Anniversary card">
+            <p class="label">A little letter for you</p>
+
+            <div class="envelope-wrap">
+                <button class="envelope" id="envelope" type="button" aria-label="Open anniversary letter">
+                    <span class="letter">
+                        <h1>Happy Anniversary!</h1>
+                        <p>HI BABY ALEISHAA KOO HAPPY ANNIVERSARY!<br><br>HI BABY, thank you for being my favorite person every day, alam mo po nung nakilala kita is super swerte ko dahil nakikita kong ikaw magiging wife ko ehehheheheh.<br><br>hi babykoooww!<br><br>Alam mo baby I'm so Proud of you because, you still choosen to stay than give off on me, lagi molang tandaan na love na love kita baby koo. I hope na mag grow patayo and mahalin natin ng sobra ang isat isa kahit na minsan may tampuhan ememwehehe<strong>I LOVE YOUUUUUU SOO MUCHH MY BABY LOVEE LOVEE!</strong></p>
+                    </span>
+                    <span class="pocket"></span>
+                    <span class="flap"></span>
+                    <span class="seal">&hearts;</span>
+                </button>
+            </div>
+
+            <button class="open-button" id="openButton" type="button">CLICK MEEE!</button>
+            <p class="message" id="message">HI BABY ALEISHAA KOO HAPPY ANNIVERSARY!</p>
+
+            <div class="choice" id="choice">
+                <h2>Love mo ba ako?</h2>
+                <div class="choice-actions">
+                    <button class="yes" type="button" onclick="loveMobako()">Oo syempre</button>
+                    <button class="no" id="noButton" type="button">Hinde?</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const envelope = document.getElementById("envelope");
+        const openButton = document.getElementById("openButton");
+        const letter = envelope.querySelector(".letter");
+        const message = document.getElementById("message");
+        const choice = document.getElementById("choice");
+        const noButton = document.getElementById("noButton");
+
+        function openLetter() {
+            envelope.classList.add("open");
+            letter.scrollTop = 0;
+            message.classList.add("show");
+            choice.classList.add("show");
+        }
+
+        function loveMobako() {
+            window.location.href = "love mobako o hinde.html";
+        }
+
+        envelope.addEventListener("click", openLetter);
+        openButton.addEventListener("click", openLetter);
+        noButton.addEventListener("click", () => {
+            noButton.textContent = "Sure ka?";
+            noButton.style.transform = "translateY(-2px) rotate(-3deg)";
+        });
+    </script>
+</body>
+</html>

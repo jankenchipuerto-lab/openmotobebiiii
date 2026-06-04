@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Mobako?</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            font-family: "Poppins", "Segoe UI", sans-serif;
+            color: #5a2431;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.95) 0 5px, transparent 6px),
+                radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.8) 0 6px, transparent 7px),
+                radial-gradient(circle at 38% 78%, rgba(255, 255, 255, 0.65) 0 7px, transparent 8px),
+                linear-gradient(135deg, #ffd0dc, #fff2f6 45%, #d7f0ff);
+        }
+
+        .polaroid-wall {
+            position: fixed;
+            inset: -12vh -12vw;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .polaroid {
+            position: absolute;
+            left: var(--x);
+            top: var(--y);
+            width: clamp(90px, 12vw, 150px);
+            padding: 8px 8px 24px;
+            border-radius: 6px;
+            background: #fffdf8;
+            box-shadow: 0 18px 38px rgba(107, 49, 70, 0.22);
+            opacity: 0;
+            transform: rotate(var(--tilt));
+            animation: driftFade var(--speed) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        .polaroid img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .answer {
+            position: relative;
+            z-index: 1;
+            width: min(90vw, 420px);
+            padding: 34px 24px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.82);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 24px 70px rgba(156, 82, 105, 0.24);
+            backdrop-filter: blur(12px);
+        }
+
+        h1 {
+            margin: 0 0 14px;
+            font-size: clamp(1.8rem, 8vw, 3rem);
+            line-height: 1.1;
+            color: #d94a70;
+        }
+
+        p {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            margin-top: 24px;
+            padding: 0 20px;
+            border-radius: 999px;
+            background: #d94a70;
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 12px 24px rgba(217, 74, 112, 0.28);
+        }
+
+        @keyframes driftFade {
+            0% {
+                opacity: 0;
+                translate: 0 0;
+            }
+
+            14% {
+                opacity: 0.86;
+            }
+
+            72% {
+                opacity: 0.86;
+            }
+
+            100% {
+                opacity: 0;
+                translate: var(--move-x) var(--move-y);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .polaroid {
+                width: 86px;
+                padding: 6px 6px 18px;
+            }
+
+            .answer {
+                width: min(88vw, 360px);
+                padding: 28px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="polaroid-wall" aria-hidden="true">
+        <div class="polaroid" style="--x: 7%; --y: 10%; --tilt: -9deg; --speed: 42s; --delay: 0s; --move-x: 34px; --move-y: 28px;"><img src="photo_6127380458682126126_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 25%; --y: 70%; --tilt: 7deg; --speed: 38s; --delay: -7s; --move-x: -30px; --move-y: 24px;"><img src="photo_6127380458682126127_y.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 48%; --y: 8%; --tilt: 10deg; --speed: 45s; --delay: -14s; --move-x: 24px; --move-y: 42px;"><img src="photo_6127380458682126128_y.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 70%; --y: 66%; --tilt: -8deg; --speed: 40s; --delay: -20s; --move-x: -42px; --move-y: -26px;"><img src="photo_6127380458682126129_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 84%; --y: 18%; --tilt: 6deg; --speed: 44s; --delay: -11s; --move-x: -26px; --move-y: 36px;"><img src="photo_6127380458682126130_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 5%; --y: 62%; --tilt: 8deg; --speed: 41s; --delay: -18s; --move-x: 38px; --move-y: -24px;"><img src="photo_6127380458682126131_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 38%; --y: 82%; --tilt: -6deg; --speed: 46s; --delay: -24s; --move-x: -28px; --move-y: -30px;"><img src="photo_6127380458682126132_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 78%; --y: 42%; --tilt: 9deg; --speed: 39s; --delay: -4s; --move-x: 30px; --move-y: -38px;"><img src="photo_6127380458682126133_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 16%; --y: 34%; --tilt: -5deg; --speed: 43s; --delay: -16s; --move-x: 26px; --move-y: -32px;"><img src="photo_6127380458682126134_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 58%; --y: 52%; --tilt: 5deg; --speed: 37s; --delay: -9s; --move-x: -34px; --move-y: 30px;"><img src="photo_6127380458682126135_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 92%; --y: 74%; --tilt: -10deg; --speed: 47s; --delay: -22s; --move-x: -40px; --move-y: -34px;"><img src="photo_6127380458682126136_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 34%; --y: 22%; --tilt: 8deg; --speed: 36s; --delay: -13s; --move-x: 32px; --move-y: 34px;"><img src="photo_6127380458682126137_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 12%; --y: 86%; --tilt: -7deg; --speed: 44s; --delay: -28s; --move-x: 38px; --move-y: -28px;"><img src="photo_6127380458682126138_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 44%; --y: 36%; --tilt: 6deg; --speed: 41s; --delay: -19s; --move-x: -28px; --move-y: 34px;"><img src="photo_6127380458682126139_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 66%; --y: 4%; --tilt: -8deg; --speed: 48s; --delay: -30s; --move-x: 36px; --move-y: 30px;"><img src="photo_6127380458682126140_w.jpg" alt=""></div>
+        <div class="polaroid" style="--x: 88%; --y: 54%; --tilt: 7deg; --speed: 40s; --delay: -25s; --move-x: -34px; --move-y: 26px;"><img src="photo_6127380458682126141_w.jpg" alt=""></div>
+    </div>
+
+    <main class="answer">
+        <h1>I LOVE YOU!</h1>
+        <p>I LOVE YOU BABY ALEISHAA KOOO</p>
+        <a href="open_me.html">Back</a>
+    </main>
+</body>
+</html>
